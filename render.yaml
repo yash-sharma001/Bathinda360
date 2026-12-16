@@ -1,0 +1,41 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repository.
+# Free tier: the web service sleeps after ~15 minutes without visitors (first visit then takes about a minute),
+# and Render deletes free databases 30 days after creation unless upgraded.
+databases:
+  - name: bathinda360-db
+    plan: free
+    region: singapore
+    databaseName: bathinda360
+    user: bathinda360
+    postgresMajorVersion: "16"
+    ipAllowList: []   # reachable only from Render services, not from the internet
+
+services:
+  - type: web
+    name: bathinda360
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bathinda360-db
+          property: connectionString
+      - key: ENVIRONMENT
+        value: staging
+      - key: DEMO_MODE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      # Site password gate for the web screens. Render asks for SITE_PASSWORD when the Blueprint is created.
+      - key: SITE_USER
+        value: demo
+      - key: SITE_PASSWORD
+        sync: false
+      # The Android app's WebView origin; the website itself is same-origin.
+      - key: CORS_ORIGINS
+        value: http://localhost

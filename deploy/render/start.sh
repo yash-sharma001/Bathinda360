@@ -1,0 +1,38 @@
+#!/bin/sh
+# Start-up for the single-container Render image.
+set -e
+
+echo "Applying database migrations..."
+alembic upgrade head
+
+# Loads reference data, and the fictional demo dataset only when the database has no users yet.
+echo "Seeding (skipped if data already exists)..."
+python -m app.seed.run
+
+# Optional password gate for the web screens (same script the web image uses).
+. /deploy/site-auth.sh
+
+export API_UPSTREAM=http://127.0.0.1:8000
+envsubst '${PORT} ${API_UPSTREAM} ${SITE_AUTH_REALM}' \
+  < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf
+
+# uvicorn listens only inside the container and trusts forwarded headers only from nginx.
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1 &
+python -m app.workers.escalation &
+
+# Open the public port only once the API answers, so the first visitors never see a 502.
+echo "Waiting for the API..."
+python - <<'PY'
+import time, urllib.request
+for _ in range(180):
+    try:
+        urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=2)
+        break
+    except Exception:
+        time.sleep(1)
+else:
+    raise SystemExit("API did not start within 3 minutes")
+PY
+
+echo "Serving on port ${PORT}"
+exec nginx -g 'daemon off;'

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Sourced by the nginx image's entrypoint before templates are rendered.
+# With SITE_PASSWORD set, the web screens ask for a username and password (HTTP basic auth).
+if [ -n "${SITE_PASSWORD:-}" ]; then
+  printf '%s:%s\n' "${SITE_USER:-demo}" "$(openssl passwd -apr1 "$SITE_PASSWORD")" > /etc/nginx/site.htpasswd
+  export SITE_AUTH_REALM='"Bathinda 360 demo"'
+else
+  : > /etc/nginx/site.htpasswd
+  export SITE_AUTH_REALM=off
+fi
+unset SITE_PASSWORD

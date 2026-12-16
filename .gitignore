@@ -1,0 +1,23 @@
+.env
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+uploads/
+.DS_Store
+
+# Android build outputs
+apps/web/android/app/build/
+apps/web/android/.gradle/
+apps/web/android/build/
+*.apk
+
+# Mayor photo: keep out of public copies until his office approves its use
+apps/web/public/brand/mayor.*

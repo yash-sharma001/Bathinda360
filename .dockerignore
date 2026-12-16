@@ -1,0 +1,15 @@
+# Build context for deploy/render/Dockerfile (repository root). Never send secrets or local builds.
+.git
+.env
+.env.*
+!.env.example
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+apps/web/dist
+apps/web/android
+apps/web/test-results
+apps/web/playwright-report
+apps/web/.vite
+*.apk
+uploads

@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "leaflet/dist/leaflet.css";
+
+/* Bathinda 360 design tokens */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Gurmukhi", "Noto Sans Devanagari", sans-serif;
+
+  --color-navy-50: #f2f5fb;
+  --color-navy-100: #e3e9f5;
+  --color-navy-200: #c3cfe6;
+  --color-navy-300: #94a6cc;
+  --color-navy-400: #637aab;
+  --color-navy-500: #43598b;
+  --color-navy-600: #2f446f;
+  --color-navy-700: #213459;
+  --color-navy-800: #172748;
+  --color-navy-900: #0f1d3a;
+  --color-navy-950: #0a142b;
+
+  /* Brand: saffron (logo #f26a1b). 600+ meet 4.5:1 with white text. */
+  --color-brand-50: #fff6ee;
+  --color-brand-100: #ffe9d5;
+  --color-brand-200: #fed0aa;
+  --color-brand-300: #fdab74;
+  --color-brand-400: #f9843f;
+  --color-brand-500: #f26a1b;
+  --color-brand-600: #c94a0c;
+  --color-brand-700: #a33b0b;
+  --color-brand-800: #7f2f0f;
+  --color-brand-900: #5f2410;
+
+  /* Accent: civic blue, for informational states (assigned, in progress) */
+  --color-accent-50: #eef3fe;
+  --color-accent-100: #dce6fd;
+  --color-accent-200: #b9cdfb;
+  --color-accent-400: #5d88f1;
+  --color-accent-500: #2456d6;
+  --color-accent-600: #1d45b0;
+  --color-accent-700: #1c3b8c;
+
+  /* Chart series (validated: scripts/validate_palette.js, light surface) */
+  --color-series-1: #e0590b;
+  --color-series-2: #2456d6;
+  --color-series-3: #0b9cb8;
+
+  /* Status — reserved, always with icon + label */
+  --color-good: #0aac23;
+  --color-good-text: #0a7a1e;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+
+  --color-demo: #b45309;
+  --radius-card: 14px;
+  --shadow-card: 0 1px 2px rgb(15 29 58 / 0.04), 0 1px 3px rgb(15 29 58 / 0.06);
+  --shadow-pop: 0 10px 30px -10px rgb(15 29 58 / 0.25);
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-slate-50 text-navy-900 font-sans; font-feature-settings: "cv11", "ss01"; }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+  ::selection { background: var(--color-brand-100); }
+}
+
+@layer components {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .demo-hatch {
+    background-image: repeating-linear-gradient(135deg, rgb(180 83 9 / 0.08) 0 8px, transparent 8px 16px);
+  }
+}
+
+/* Leaflet tweaks */
+.leaflet-container { font-family: var(--font-sans); background: #eef1f6; }
+.leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: var(--shadow-pop); }
+.b360-cluster {
+  display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+  background: rgb(201 74 12 / 0.92); color: white; font-weight: 600; font-size: 12px;
+  box-shadow: 0 0 0 4px rgb(242 106 27 / 0.28);
+}
+.b360-pin { border-radius: 9999px; border: 2px solid white; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+
+@media print {
+  .no-print { display: none !important; }
+  @page { size: A4; margin: 14mm 12mm; }
+  body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main, .print-full { padding: 0 !important; max-width: none !important; }
+}
