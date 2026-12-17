@@ -9,6 +9,16 @@ alembic upgrade head
 echo "Seeding (skipped if data already exists)..."
 python -m app.seed.run
 
+# Mayor portrait: kept out of the public repository. Upload it in Render as a Secret File named
+# mayor.jpg (or mayor.png / mayor.webp); Render mounts secret files at /etc/secrets.
+for ext in jpg png webp; do
+  if [ -f "/etc/secrets/mayor.$ext" ]; then
+    mkdir -p /usr/share/nginx/html/brand
+    cp "/etc/secrets/mayor.$ext" "/usr/share/nginx/html/brand/mayor.$ext"
+    echo "Mayor portrait installed from Render secret file (mayor.$ext)"
+  fi
+done
+
 # Optional password gate for the web screens (same script the web image uses).
 . /deploy/site-auth.sh
 
