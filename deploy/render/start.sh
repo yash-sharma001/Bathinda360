@@ -11,6 +11,15 @@ python -m app.seed.run
 
 # Mayor portrait: kept out of the public repository. Upload it in Render as a Secret File named
 # mayor.jpg (or mayor.png / mayor.webp); Render mounts secret files at /etc/secrets.
+# Render secret files are pasted as text, so a base64 copy is accepted too (secret file "mayor.b64").
+if [ -f /etc/secrets/mayor.b64 ]; then
+  mkdir -p /usr/share/nginx/html/brand
+  if tr -d " \r\n" < /etc/secrets/mayor.b64 | base64 -d > /usr/share/nginx/html/brand/mayor.jpg 2>/dev/null; then
+    echo "Mayor portrait installed from Render secret file (mayor.b64)"
+  else
+    rm -f /usr/share/nginx/html/brand/mayor.jpg; echo "mayor.b64 is not valid base64; portrait skipped"
+  fi
+fi
 for ext in jpg png webp; do
   if [ -f "/etc/secrets/mayor.$ext" ]; then
     mkdir -p /usr/share/nginx/html/brand
