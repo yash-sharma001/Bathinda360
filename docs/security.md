@@ -46,6 +46,16 @@ The platform is designed with India's Digital Personal Data Protection Act, 2023
 
 **Still needed before real use:** a published privacy notice, consent text, a data-retention schedule, a process for data-subject requests, and a decision on where data is hosted.
 
+## AI and the knowledge base
+
+- **What is sent to the AI provider** (only when `LLM_PROVIDER` is set): the question with phone numbers, emails and ID-like numbers removed; approved knowledge passages; and, in the Mayor assistant, aggregate report output. Citizen names, phones and addresses are never in any tool result.
+- **Read-only tools.** The model can only call search and the eight analytics reports. Their parameters are validated against fixed values before running; nothing it writes is executed as code or SQL.
+- **Approval and audience.** Only APPROVED documents are retrievable; STAFF passages never reach residents or anonymous users. Uploads, approvals, archiving and re-indexing are audit-logged.
+- **Prompt injection.** Retrieved text is marked as reference material; injected instructions cannot act because no tool changes data. Citations are checked against the passages actually shown.
+- **Uploads.** PDF, DOCX, HTML, Markdown and text only; at most 10 MB and 300 pages; encrypted PDFs refused; scripts stripped from HTML; duplicate content refused.
+- **Logging.** `ai_interactions` stores the redacted question, the answer, sources, tool calls, latency, token counts and the user's rating, for quality review by `knowledge:manage` holders.
+- **Public endpoint.** `POST /ai/help` is rate-limited (12/minute per client) and can be limited to signed-in users with `AI_HELP_PUBLIC=false`.
+
 ## Input, uploads and output
 
 - All request bodies and query parameters are validated with Pydantic, including types, lengths, patterns and enumerations.

@@ -131,6 +131,37 @@ flowchart TD
 ```
 
 - The classifier always runs and always gives an answer, so the system works fully offline.
+
+### Retrieval-augmented answers (RAG) and the AI agent
+
+```mermaid
+flowchart LR
+  subgraph Ingest
+    U[Upload: PDF · DOCX · HTML · MD · text] --> X[Extract + normalise]
+    SYS[Built-in sources<br/>service links · app guide · deadlines<br/>departments · city updates] --> X
+    X --> C[Heading-aware chunks<br/>~900 chars, 150 overlap]
+    C --> IDX[(knowledge_chunks<br/>tsvector english+simple<br/>optional embedding)]
+  end
+  subgraph Answer
+    Q2[Question] --> PII[Redact phone / email / ID]
+    PII --> RET[Hybrid retrieval<br/>full-text rank + cosine<br/>reciprocal rank fusion]
+    IDX --> RET
+    RET --> LLM2{Claude configured?}
+    LLM2 -- yes --> AG[Claude tool loop<br/>search_knowledge + 8 reports]
+    AG --> CHK[Check citations against passages seen<br/>flag numbers not in report output]
+    LLM2 -- no / error --> EXT[Extractive answer<br/>best sentences + sources]
+    CHK --> OUT[Answer + sources + trace]
+    EXT --> OUT
+    OUT --> LOG[(ai_interactions<br/>redacted question, sources,<br/>latency, tokens, rating)]
+  end
+```
+
+- **Approval gate.** Uploaded documents are DRAFT until someone with `knowledge:manage` approves them. Drafts are indexed for preview but never retrieved. Built-in sources are approved automatically and re-indexed only when their content hash changes (on seed, every worker cycle, or "Sync").
+- **Audience.** Passages are PUBLIC or STAFF. Residents and anonymous users only ever retrieve PUBLIC passages.
+- **Agent loop** (`app/ai/llm.py`). A manual Claude tool-use loop: adaptive thinking, effort from `LLM_EFFORT`, server-side refusal fallback, at most 6 steps (3 for help), and tools withdrawn on the last step so the model must answer. Every tool input is validated before it runs; invalid parameters return an error to the model and are never executed. All tools are read-only.
+- **Grounding checks** (`app/ai/grounding.py`). Passages are numbered S1, S2… as they are shown to the model; citations to anything else are removed and recorded. In the Mayor assistant, any number in the answer that does not appear in the report output is listed as "check against the tables".
+- **Prompt injection.** Retrieved text is wrapped in `<passage>` tags and the system prompt treats it as reference material, not instructions. No tool can change data, so an injected instruction cannot act.
+- **Evaluation** (`python -m app.rag.evaluate`, or Knowledge base → Retrieval quality). Twelve typical questions with expected source documents; reports hit@1, hit@3 and MRR. Full-text baseline on the demo data: hit@3 = 1.00, MRR = 0.88.
 - The assistant cannot write SQL. It can only call one of the fixed functions, such as ward ranking, overdue by department or period comparison, with validated parameters. Those functions return aggregates only, never names or phone numbers.
 
 ## Integration design

@@ -36,7 +36,9 @@ Bathinda 360 is a working prototype of a municipal governance platform for Bathi
 | **Role dashboards** | Separate designs for the Mayor, Commissioner, Department Head, Field Officer, Ward Councillor, Auditor and Super Admin. |
 | **Ward performance matrix** | All 50 wards side by side, compared with the previous period. Sort, filter, map view and CSV download. |
 | **Reports** | A printable performance report (save as PDF from the browser), plus CSV export. |
-| **AI Mayor Assistant** | Answers plain-language questions ("Which ward has the most unresolved complaints?") by choosing from **eight approved analytics functions**. It never runs model-written SQL, and every answer shows its figures, filters, period and limitations. |
+| **AI Mayor Assistant** | Answers plain-language questions ("Which ward has the most unresolved complaints?"). With Claude connected it works as an **agent**: it calls the **eight approved analytics reports** as tools (several per question if needed), searches the knowledge base for policy questions, and writes a short answer with the tables, sources and a step-by-step trace. Figures it states that are not in the report output are flagged. It never runs model-written SQL. Without a model it falls back to keyword routing. |
+| **Knowledge base & RAG** (`/app/knowledge`) | Officials upload PDFs, Word files, web pages or text. They are split into passages, indexed (PostgreSQL full-text, plus semantic vectors if an embedding provider is set) and **only used once approved**. Built-in sources (official service links, how the platform works, complaint deadlines, departments, city updates) stay in sync automatically. Includes a test-search screen, a retrieval-quality check (hit@1, hit@3, MRR) and a log of every AI answer with sources, latency, tokens and user ratings. |
+| **Help assistant** (Info Center → Ask a question, the floating **Ask** button, WhatsApp option 6) | Residents ask in English, Punjabi or Hindi; answers come **only from approved passages, with numbered sources**. Citations are checked against the passages the model actually saw. Without a model, it quotes the most relevant sentences instead. Phone numbers and emails are removed from questions before they are sent or stored. |
 | **Sanitation** | Vehicles, routes, ward schedules, collection logs, worker attendance and missed pickups. Vehicle GPS is **simulated** and labelled DEMO. |
 | **Infrastructure** | Roads, drains, sewerage, streetlights and water assets, plus geo-tagged inspection issues. |
 | **Projects** | Project register with milestones, progress updates, expenditure and delay tracking (fictional contractors and budgets). |
@@ -160,7 +162,7 @@ The same web app is packaged as an Android app with Capacitor (`apps/web/android
 ## Running the tests
 
 ```bash
-# Backend: unit, API, permission, workflow-automation, project-approval, integration-adapter and AI-fallback tests (136 tests)
+# Backend: unit, API, permission, workflow-automation, project-approval, integration-adapter and AI-fallback tests (147 tests, including the RAG pipeline and a scripted Claude client)
 docker compose run --rm --no-deps api pytest -q
 
 # Frontend: typecheck and unit/component tests (Vitest)
@@ -175,7 +177,7 @@ cd apps/web && npx playwright install chromium && npm run test:e2e
 docker compose up -d api            # restore the normal limit afterwards
 ```
 
-The end-to-end tests cover the full automated complaint lifecycle (auto-routing, auto-assignment, proof, "not fixed" rework, councillor confirmation), creating a department and category as an admin, officer availability, a ward project from proposal through Mayor's fund sanction to progress and spending reports, per-role dashboards, per-role sign-in pages (including wrong-page refusal and demo OTP), the WhatsApp simulator (citizen report → officer job card) and WhatsApp opt-in, ward routing to councillors, the ward matrix, publishing a ward update and receiving it in the Notification Center and Info Center, the AI assistant's provenance, the Integration Hub's "never live" labels, and the phone layout with app installability.
+The end-to-end tests cover the full automated complaint lifecycle (auto-routing, auto-assignment, proof, "not fixed" rework, councillor confirmation), creating a department and category as an admin, officer availability, a ward project from proposal through Mayor's fund sanction to progress and spending reports, per-role dashboards, per-role sign-in pages (including wrong-page refusal and demo OTP), the WhatsApp simulator (citizen report → officer job card) and WhatsApp opt-in, ward routing to councillors, the ward matrix, publishing a ward update and receiving it in the Notification Center and Info Center, the AI assistant's provenance, asking the help assistant and getting sourced answers, uploading a knowledge document that stays unsearchable until approved, the Integration Hub's "never live" labels, and the phone layout with app installability.
 
 ## Project layout
 
@@ -218,7 +220,11 @@ All settings are environment variables. [.env.example](.env.example) lists each 
 | `JWT_SECRET` | *(empty)* | **Required** outside development. Never commit it. |
 | `CORS_ORIGINS` | localhost dev URLs | Comma-separated list of allowed browser origins. |
 | `RATE_LIMIT_AUTH` | `10/minute` | Login, OTP and registration limit per client IP. |
-| `LLM_PROVIDER` | `none` | `none` uses the offline rule-based classifier; `anthropic` or `openai_compatible` add LLM help. |
+| `LLM_PROVIDER` | `none` | `anthropic` turns on Claude: the AI agent in the Mayor assistant, AI answers in the help assistant, and LLM-refined complaint triage. `openai_compatible` covers triage only. `none` keeps everything offline (rule-based). |
+| `LLM_MODEL` / `LLM_API_KEY` | `claude-opus-5-5` / empty | Model and key. Never commit the key; set it in the host's environment settings. |
+| `LLM_EFFORT` / `LLM_FALLBACKS` | `medium` / `true` | Claude effort level; server-side refusal fallback on the first-party API. |
+| `EMBEDDING_PROVIDER` | `none` | `voyage` or `openai_compatible` adds semantic search next to full-text search (`EMBEDDING_MODEL`, `EMBEDDING_API_KEY`, `EMBEDDING_BASE_URL`). Re-index documents after changing it. |
+| `RAG_TOP_K` / `AI_HELP_PUBLIC` | `6` / `true` | Passages given to the help assistant; whether people who are not signed in may use it. |
 | `EMAIL_ADAPTER` / `SMS_ADAPTER` | `disabled` | While disabled, notifications are recorded as *not sent*. |
 | `WHATSAPP_MODE` | `demo` | `demo`: messages stay in the in-app WhatsApp simulator and are recorded as *simulated, not sent*. `cloud`: Meta WhatsApp Cloud API using `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET` (webhook signatures), `WHATSAPP_VERIFY_TOKEN` and `WHATSAPP_UPDATE_TEMPLATE`. `off`: disabled. |
 | `PUBLIC_BASE_URL` | empty | Public address used to build links inside WhatsApp messages. |

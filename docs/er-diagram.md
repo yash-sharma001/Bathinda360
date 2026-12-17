@@ -124,3 +124,9 @@ erDiagram
 - `users.whatsapp_opt_in` — the person agreed to WhatsApp messages (citizens can also opt in from their notification preferences; anyone can send STOP).
 - `whatsapp_messages` (phone, user_id FK, direction IN/OUT, kind TEXT/LOCATION/IMAGE/BUTTON/TEMPLATE, body, payload with quick-reply buttons, status RECEIVED / SIMULATED_NOT_SENT / SENT / FAILED, provider_message_id for de-duplicating webhook retries, complaint_id FK, is_demo).
 - `whatsapp_sessions` (phone unique, user_id FK, state, data, last_inbound_at) — what the bot is waiting for next, and whether WhatsApp's 24-hour reply window is open.
+
+### Knowledge base and AI log (migration `a91d3e5c7b20`)
+
+- `knowledge_documents` (title, source_type UPLOAD / TEXT / SYSTEM, system_key for built-in sources, source_url, publisher, language, audience PUBLIC / STAFF, status DRAFT / APPROVED / ARCHIVED, file_name, content_sha256 for de-duplication, raw_text, ingest_status, chunk_count, embedding_model, uploaded_by_id / approved_by_id FK users, approved_at, is_demo).
+- `knowledge_chunks` (document_id FK, ordinal, heading, text, `tsv` tsvector with a GIN index, optional `embedding` float array): one row per retrievable passage.
+- `ai_interactions` (user_id FK nullable, channel ASSISTANT / HELP / WHATSAPP, redacted question, mode ai / rules, model, answer, citations, tool_calls, grounding checks, latency_ms, input/output tokens, helpful, feedback_note).

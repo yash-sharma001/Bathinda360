@@ -10,7 +10,7 @@ const pa = {
     priority: "ਤਰਜੀਹ", notifications: "ਸੂਚਨਾਵਾਂ", markAllRead: "ਸਭ ਪੜ੍ਹੇ ਹੋਏ ਮਾਰਕ ਕਰੋ", yes: "ਹਾਂ", no: "ਨਹੀਂ",
   },
   mobile: { updates: "ਅਪਡੇਟ", alerts: "ਸੂਚਨਾਵਾਂ", helplines: "ਹੈਲਪਲਾਈਨ", me: "ਮੈਂ", report: "ਸ਼ਿਕਾਇਤ", getApp: "ਐਪ ਲਓ", install: "ਐਪ ਇੰਸਟਾਲ ਕਰੋ" },
-  nav: { infoCenter: "ਜਾਣਕਾਰੀ ਕੇਂਦਰ", notifications: "ਸੂਚਨਾਵਾਂ", cityUpdates: "ਸ਼ਹਿਰ ਦੀਆਂ ਖ਼ਬਰਾਂ", communication: "ਸੰਚਾਰ", reports: "ਰਿਪੋਰਟਾਂ (PDF)", home: "ਮੁੱਖ ਪੰਨਾ", transparency: "ਪਾਰਦਰਸ਼ਤਾ", services: "ਅਧਿਕਾਰਤ ਸੇਵਾਵਾਂ", citizenHome: "ਮੇਰਾ ਡੈਸ਼ਬੋਰਡ", newComplaint: "ਸਮੱਸਿਆ ਦੱਸੋ", myComplaints: "ਮੇਰੀਆਂ ਸ਼ਿਕਾਇਤਾਂ", myWard: "ਮੇਰਾ ਵਾਰਡ", wardPerformance: "ਵਾਰਡ ਕਾਰਗੁਜ਼ਾਰੀ", wardComplaints: "ਵਾਰਡ ਦੀਆਂ ਸ਼ਿਕਾਇਤਾਂ", mayorOffice: "ਮੇਅਰ ਦਫ਼ਤਰ", myDay: "ਮੇਰਾ ਦਿਨ" },
+  nav: { infoCenter: "ਜਾਣਕਾਰੀ ਕੇਂਦਰ", notifications: "ਸੂਚਨਾਵਾਂ", cityUpdates: "ਸ਼ਹਿਰ ਦੀਆਂ ਖ਼ਬਰਾਂ", communication: "ਸੰਚਾਰ", reports: "ਰਿਪੋਰਟਾਂ (PDF)", home: "ਮੁੱਖ ਪੰਨਾ", transparency: "ਪਾਰਦਰਸ਼ਤਾ", services: "ਅਧਿਕਾਰਤ ਸੇਵਾਵਾਂ", citizenHome: "ਮੇਰਾ ਡੈਸ਼ਬੋਰਡ", newComplaint: "ਸਮੱਸਿਆ ਦੱਸੋ", myComplaints: "ਮੇਰੀਆਂ ਸ਼ਿਕਾਇਤਾਂ", myWard: "ਮੇਰਾ ਵਾਰਡ", wardPerformance: "ਵਾਰਡ ਕਾਰਗੁਜ਼ਾਰੀ", wardComplaints: "ਵਾਰਡ ਦੀਆਂ ਸ਼ਿਕਾਇਤਾਂ", mayorOffice: "ਮੇਅਰ ਦਫ਼ਤਰ", myDay: "ਮੇਰਾ ਦਿਨ", knowledge: "ਗਿਆਨ ਭੰਡਾਰ" },
   status: { SUBMITTED: "ਦਰਜ", ASSIGNED: "ਸੌਂਪੀ ਗਈ", IN_PROGRESS: "ਕੰਮ ਜਾਰੀ", PENDING_APPROVAL: "ਪੁਸ਼ਟੀ ਬਾਕੀ", RESOLVED: "ਹੱਲ ਹੋਈ", CLOSED: "ਬੰਦ", REJECTED: "ਬੰਦ – ਕਾਰਵਾਈ ਨਹੀਂ", REOPENED: "ਮੁੜ ਖੋਲ੍ਹੀ", OPEN: "ਖੁੱਲ੍ਹੀ" },
   priority: { LOW: "ਘੱਟ", MEDIUM: "ਦਰਮਿਆਨੀ", HIGH: "ਉੱਚ", CRITICAL: "ਗੰਭੀਰ" },
   landing: {

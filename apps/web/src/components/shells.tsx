@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
+import { HelpLauncher } from "@/components/ai";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
-  Bell, Bot, Grid3x3, MessageCircle, MapPinned, Boxes, Building2, ClipboardList, Gauge, Globe, LayoutDashboard, LogOut, Map, Menu, Plus, ScrollText, Settings, Truck, Network, X, FileText, Home, Megaphone, Info, Phone, UserRound, Smartphone, Download,
+  Bell, BookOpen, Bot, Grid3x3, MessageCircle, MapPinned, Boxes, Building2, ClipboardList, Gauge, Globe, LayoutDashboard, LogOut, Map, Menu, Plus, ScrollText, Settings, Truck, Network, X, FileText, Home, Megaphone, Info, Phone, UserRound, Smartphone, Download,
 } from "lucide-react";
 import { DemoBanner, Logo, MayorPortrait } from "@/components/domain";
 import { UrgentAlertBar } from "@/components/updates";
@@ -159,7 +160,7 @@ export function StaffShell() {
         { to: "/app/whatsapp", label: "WhatsApp", icon: MessageCircle, perm: "whatsapp:manage" },
       ],
     },
-    { label: t("nav.intelligence"), items: [{ to: "/app/assistant", label: t("nav.assistant"), icon: Bot, perm: "ai:assistant" }, { to: "/app/reports", label: t("nav.reports"), icon: FileText, perm: "analytics:read", hide: isCouncillor }] },
+    { label: t("nav.intelligence"), items: [{ to: "/app/assistant", label: t("nav.assistant"), icon: Bot, perm: "ai:assistant" }, { to: "/app/knowledge", label: t("nav.knowledge"), icon: BookOpen, perm: "knowledge:manage" }, { to: "/app/reports", label: t("nav.reports"), icon: FileText, perm: "analytics:read", hide: isCouncillor }] },
     {
       label: t("nav.platform"),
       items: [
@@ -376,6 +377,7 @@ export function PublicShell({ children }: { children?: ReactNode }) {
       </header>
       <UrgentAlertBar />
       <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">{children ?? <Outlet />}</main>
+      <HelpLauncher />
       <footer className="hidden border-t border-slate-200 bg-white lg:block">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-xs text-slate-500 md:flex-row md:items-center md:justify-between md:px-6">
           <div className="flex items-center gap-3"><Logo compact /><span>{t("brand.proposal")}</span></div>

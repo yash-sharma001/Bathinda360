@@ -39,6 +39,19 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None
     llm_api_key: str = Field(default="", repr=False)
     llm_timeout_seconds: float = 20.0
+    # Agent loops (tool calls + retrieval) take longer than a single classification call.
+    llm_agent_timeout_seconds: float = 90.0
+    llm_effort: Literal["low", "medium", "high"] = "medium"
+    # Anthropic server-side refusal fallback (beta). Only applies to the first-party Claude API.
+    llm_fallbacks: bool = True
+    # Retrieval-augmented answers. Without an embedding provider, retrieval is full-text (lexical) only.
+    embedding_provider: Literal["none", "voyage", "openai_compatible"] = "none"
+    embedding_model: str = ""
+    embedding_api_key: str = Field(default="", repr=False)
+    embedding_base_url: str | None = None
+    rag_top_k: int = 6
+    # Let anyone (signed in or not) ask the help assistant from the public Info Center.
+    ai_help_public: bool = True
     vision_provider: Literal["none", "anthropic", "openai_compatible"] = "none"
 
     # Notifications — external channels are disabled (demo) unless configured.

@@ -422,12 +422,117 @@ def route(question: str) -> tuple[str, dict, dict]:
     return fn, params, meta
 
 
+ASSISTANT_SYSTEM = """You are the analytics assistant for the Mayor and senior officials of Bathinda, Punjab, in the Bathinda 360 platform.
+
+How to work:
+- Use the report tools to get figures. Every number you state must come from a tool result in this conversation. You may compute simple differences or percentages from those numbers; if you do, show the calculation.
+- Call several reports when a question needs them (for example a ward ranking and then a summary of that ward).
+- For questions about policies, services, procedures, deadlines or published city updates, use search_knowledge and cite passages like [S1].
+- State the reporting period of the figures. If the tool results say the data includes DEMO (fictional) records, say once that the figures are from demo data.
+- You are read-only: you cannot assign, close or change anything. If asked to act, explain who can do it in the platform.
+- Never reveal or ask for citizens’ personal details.
+- If no report fits, say what you can answer instead.
+- Write for a busy Mayor: lead with the answer in one or two sentences, then up to five short bullet points. No tables in the text; the reports’ tables are shown next to your answer."""
+
+
+def _report_tools() -> list[dict]:
+    return [{"name": s.name, "description": s.description,
+             "input_schema": {"type": "object", "properties": s.params, "additionalProperties": False}} for s in FUNCTIONS.values()]
+
+
+def answer_ai(db: Session, user: User, question: str, ctx: "Ctx", scoped: bool) -> dict:
+    """Claude chooses and combines approved reports (tools) and knowledge passages, then writes the answer."""
+    import time
+
+    from app.ai import grounding, llm
+
+    started = time.monotonic()
+    registry = grounding.PassageRegistry(db, ["PUBLIC", "STAFF"], 5)
+    reports: list[dict] = []
+    evidence: list[str] = []
+
+    def execute(name: str, tool_input: dict) -> tuple[str, bool, str]:
+        if name == "search_knowledge":
+            content, ok, summary = registry.tool(tool_input)
+            evidence.append(content)
+            return content, ok, summary
+        v = _validate(name, tool_input)
+        if v is None:
+            spec = FUNCTIONS.get(name)
+            allowed = {k: sch.get("enum") for k, sch in (spec.params.items() if spec else []) if sch.get("enum")}
+            return f"Error: invalid parameters for {name}. Allowed values: {llm.to_json(allowed)}", False, "rejected parameters"
+        fn, params = v
+        res = FUNCTIONS[fn].run(ctx, params)
+        reports.append({"report": fn, "params": params, **res})
+        payload = {"report": fn, "parameters": params, "answer": res.get("answer"), "period": res.get("period"),
+                   "filters": res.get("filters", []), "limitations": res.get("limitations", []),
+                   "table": (res.get("table") or {}) if not isinstance(res.get("table"), dict) else
+                   {**res["table"], "rows": (res["table"].get("rows") or [])[:40]}}
+        content = llm.to_json(payload)
+        evidence.append(content)
+        return content, True, (res.get("answer") or fn)[:140]
+
+    tools = [*_report_tools(), grounding.SEARCH_TOOL]
+    scope_note = "Results are limited to the user’s department." if scoped else "The user may see city-wide figures."
+    prov = an.provenance(db, None, None)
+    demo_note = "The database includes DEMO (fictional) records." if prov.get("includes_demo_data") else ""
+    user_text = f"Today is {datetime.now(UTC):%d %B %Y}. {scope_note} {demo_note}\n\nQuestion: {providers.redact_pii(question)[:1000]}"
+    res = llm.run(ASSISTANT_SYSTEM, user_text, tools, execute, max_steps=6)
+    text, sources, invalid = grounding.citations(res.text, registry)
+    unverified = grounding.unverified_numbers(text, "\n".join(evidence), question)
+    last = reports[-1] if reports else {}
+    limitations: list[str] = []
+    for r in reports:
+        for lim in r.get("limitations", []):
+            if lim not in limitations:
+                limitations.append(lim)
+    if scoped:
+        limitations.insert(0, "Results are limited to your department.")
+    if prov.get("includes_demo_data"):
+        limitations.append("Includes DEMO data — fictional records, not real Bathinda statistics.")
+    if unverified:
+        limitations.append("Figures not found verbatim in the report output (may be derived by the AI): " + ", ".join(unverified[:8])
+                           + ". Check them against the tables.")
+    filters: list = []
+    for r in reports:
+        for f in r.get("filters", []):
+            if f not in filters:
+                filters.append(f)
+    tool_calls = [{"tool": c.name, "input": c.input, "ok": c.ok, "summary": c.summary} for c in res.tool_calls]
+    return {
+        "understood": True, "answer": text, "mode": "ai",
+        "function": reports[0]["report"] if reports else "ai", "params": reports[0]["params"] if reports else {},
+        "routing": {"router": "llm-agent", "model": res.model, "fallback_reason": None},
+        "period": last.get("period"), "filters": filters, "limitations": limitations,
+        "table": last.get("table"), "chart": last.get("chart"), "links": [lk for r in reports for lk in r.get("links", [])][:10],
+        "reports": [{"report": r["report"], "params": r["params"], "answer": r.get("answer"), "table": r.get("table"),
+                     "period": r.get("period")} for r in reports],
+        "sources": sources, "tool_calls": tool_calls, "provenance": prov,
+        "grounding": {"unverified_numbers": unverified, "invalid_citations_removed": invalid, "reports_used": len(reports),
+                      "passages_retrieved": len(registry.passages)},
+        "_usage": (res.input_tokens, res.output_tokens, res.latency_ms or int((time.monotonic() - started) * 1000)),
+    }
+
+
 def answer(db: Session, user: User, question: str) -> dict:
     question = question.strip()
     scoped = P.COMPLAINT_READ_ALL not in user.permission_codes
     ctx = Ctx(db=db, user=user, scope=an.Scope(department_id=user.department_id if scoped else None), scoped_note=None)
+    from app.ai import llm as _llm
+
+    if _llm.agent_enabled():
+        try:
+            out = answer_ai(db, user, question, ctx, scoped)
+            return {"question": question, "generated_at": datetime.now(UTC),
+                    "source": "Bathinda 360 database via approved read-only reports, and approved knowledge documents", **out}
+        except providers.ProviderError as e:
+            fallback_reason = f"AI agent unavailable: {e}"[:200]
+    else:
+        fallback_reason = None
     fn, params, meta = route(question)
-    base = {"question": question, "function": fn, "params": params, "routing": meta, "generated_at": datetime.now(UTC),
+    if fallback_reason:
+        meta["fallback_reason"] = fallback_reason
+    base = {"mode": "rules", "sources": [], "tool_calls": [], "reports": [],"question": question, "function": fn, "params": params, "routing": meta, "generated_at": datetime.now(UTC),
             "source": "Bathinda 360 complaint database (read-only approved analytics functions)"}
     if fn == "unknown":
         return {**base, "answer": "I can only answer questions about complaint performance, wards, departments, trends and projects "

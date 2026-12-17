@@ -36,6 +36,7 @@ const UpdateDetail = lazy(() => import("@/pages/public/UpdateDetail"));
 const NotificationCenter = lazy(() => import("@/pages/shared/NotificationCenter"));
 const Announcements = lazy(() => import("@/pages/staff/Announcements"));
 const WhatsAppSimulator = lazy(() => import("@/pages/staff/WhatsAppSimulator"));
+const Knowledge = lazy(() => import("@/pages/staff/Knowledge"));
 const Report = lazy(() => import("@/pages/staff/Report"));
 const WardDashboard = lazy(() => import("@/pages/staff/WardDashboard"));
 const MayorHome = lazy(() => import("@/pages/staff/home/MayorHome"));
@@ -117,6 +118,7 @@ export default function App() {
           <Route path="notifications" element={<NotificationCenter />} />
           <Route path="announcements" element={<RequireAuth perm="announcements:publish"><Announcements /></RequireAuth>} />
           <Route path="whatsapp" element={<RequireAuth perm="whatsapp:manage"><WhatsAppSimulator /></RequireAuth>} />
+          <Route path="knowledge" element={<RequireAuth perm="knowledge:manage"><Knowledge /></RequireAuth>} />
           <Route path="reports" element={<RequireAuth perm="analytics:read"><Report /></RequireAuth>} />
           <Route path="audit" element={<RequireAuth perm="audit:read"><Audit /></RequireAuth>} />
         </Route>

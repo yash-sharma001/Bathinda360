@@ -27,6 +27,13 @@ def main() -> None:
                 db.commit()
                 if reports.get("sent"):
                     log.info("WhatsApp ward reports: %s", reports)
+            with SessionLocal() as db:
+                # Keep built-in knowledge sources (city updates, deadlines, departments) current for the AI assistants.
+                from app.rag.index import sync_system_sources
+                synced = sync_system_sources(db)
+                db.commit()
+                if synced.get("created") or synced.get("updated"):
+                    log.info("Knowledge base sync: %s", synced)
         except Exception:  # noqa: BLE001 — keep the worker alive; error is logged
             log.exception("Escalation run failed")
         time.sleep(interval)

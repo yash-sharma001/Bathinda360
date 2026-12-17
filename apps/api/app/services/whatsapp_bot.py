@@ -290,6 +290,7 @@ def _menu(db: Session, user: User, reply: Reply) -> None:
         lines = ["1️⃣ Report a problem", "2️⃣ Track my complaints", "3️⃣ City updates for my area", "4️⃣ Useful info & official services"]
         if pending:
             lines.append(f"5️⃣ Confirm finished work ({len(pending)} waiting)")
+        lines.append("6️⃣ Ask a question (help assistant)")
         return reply(f"Hello {first} 👋 What would you like to do? Reply with a number.\n\n" + "\n".join(lines),
                      buttons=[("report", "Report a problem"), ("menu_2", "Track complaints"), ("menu_3", "City updates")])
     if code == R.FIELD_OFFICER:
@@ -316,6 +317,12 @@ def _menu_choice(db: Session, sess: WhatsAppSession, user: User, low: str, reply
             return _info(reply)
         if choice == "5" or "confirm" in low:
             return _ask_pending(db, user, reply)
+        if choice == "6" or low in ("ask", "question", "help"):
+            _set(sess, "ASK_Q")
+            return reply("Type your question in one message — for example *How do I pay property tax?* or "
+                         "*How long does a streetlight repair take?* I answer from Bathinda 360’s approved documents.")
+        if _looks_like_question(low):
+            return _answer_question(db, user, low, reply)
     elif code == R.FIELD_OFFICER and choice == "1":
         return _my_jobs(db, user, reply)
     elif code == R.COUNCILLOR:
@@ -715,7 +722,37 @@ def send_monthly_ward_reports(db: Session, *, force: bool = False, ward_id: uuid
     return {"month": key, "sent": sent}
 
 
+def _looks_like_question(low: str) -> bool:
+    return len(low) >= 10 and ("?" in low or low.startswith(("how ", "what ", "where ", "when ", "which ", "who ", "can i",
+                                                             "is ", "do i", "kya ", "kaise ", "kithe ", "ਕਿਵੇਂ", "ਕੀ ", "कैसे", "क्या ")))
+
+
+def _answer_question(db: Session, user: User, question: str, reply: Reply) -> None:
+    from app.ai import help as help_ai
+
+    res = help_ai.answer(db, question[:500], user=user, channel="WHATSAPP")
+    lines = [res["answer"]]
+    if res["sources"]:
+        lines.append("\n📚 *Sources*")
+        for src in res["sources"][:4]:
+            url = src.get("url")
+            link = (wa.link(url) if url and url.startswith("/") else url) or ""
+            lines.append(f"[{src['id']}] {src['title']}" + (" (demo)" if src.get("is_demo") else "") + (f" — {link}" if link else ""))
+    for note in res.get("notes", [])[:2]:
+        lines.append(f"\n_{note}_")
+    lines.append("\nSend *6* to ask another question or *menu* for options.")
+    reply("\n".join(lines)[:3500])
+
+
+def _ask_q(db: Session, sess: WhatsAppSession, user: User, msg: dict, text: str, reply: Reply) -> None:
+    _set(sess, "IDLE")
+    if msg.get("type") != "text" or len(text.strip()) < 3:
+        return reply("Please type your question as a text message. Send *menu* for options.")
+    _answer_question(db, user, text.strip(), reply)
+
+
 STATE_HANDLERS = {
+    "ASK_Q": _ask_q,
     "R_CAT": _r_cat, "R_DESC": _r_desc, "R_LOC": _r_loc, "R_ADDR": _r_addr, "R_PHOTO": _r_photo,
     "C_RATE": _c_rate, "C_REASON": _c_reason, "F_PHOTO": _f_photo, "F_NOTE": _f_note,
 }

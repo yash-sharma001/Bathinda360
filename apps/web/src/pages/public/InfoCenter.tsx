@@ -3,8 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Ambulance, Archive, BellRing, Building, ExternalLink, Flame, Info, Landmark, MapPinned, Megaphone, Phone, Plug, Shield, ShieldAlert, Siren,
-  Smartphone, UserRound, Users,
+  MessageCircleQuestion, Smartphone, UserRound, Users,
 } from "lucide-react";
+import { HelpChat, useAiStatus } from "@/components/ai";
 import { BathindaMark } from "@/components/domain";
 import { Badge, Button, Callout, Card, EmptyState, ErrorState, Select, Skeleton } from "@/components/ui";
 import { CATEGORY_ICON, UpdateCard } from "@/components/updates";
@@ -13,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 import type { CityUpdatePage, Ward } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type Tab = "updates" | "helplines" | "services" | "city";
+type Tab = "updates" | "ask" | "helplines" | "services" | "city";
 
 /** National / state helpline numbers that apply in Bathinda. Shown with a "verify locally" note. */
 const HELPLINES: { n: string; label: string; sub: string; icon: React.ElementType; urgent?: boolean }[] = [
@@ -30,6 +31,7 @@ const HELPLINES: { n: string; label: string; sub: string; icon: React.ElementTyp
 
 const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
   { key: "updates", label: "City updates", icon: Megaphone },
+  { key: "ask", label: "Ask a question", icon: MessageCircleQuestion },
   { key: "helplines", label: "Helplines", icon: Phone },
   { key: "services", label: "Official services", icon: Landmark },
   { key: "city", label: "About the city", icon: MapPinned },
@@ -195,6 +197,26 @@ function City() {
   );
 }
 
+function AskTab() {
+  const s = useAiStatus().data;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <Card className="p-5"><HelpChat /></Card>
+      <aside className="space-y-4">
+        <Card className="space-y-2 p-5 text-sm text-slate-700">
+          <p className="font-semibold text-navy-900">How answers are made</p>
+          <ol className="list-decimal space-y-1 pl-4 text-xs text-slate-600">
+            <li>Your question is matched against documents that officials have approved: official service links, how the platform works, complaint deadlines, departments and city updates.</li>
+            <li>{s?.generation.enabled ? "An AI model reads only those passages and writes a short answer, citing each source." : "The most relevant sentences are quoted from those passages (no AI model is connected right now)."}</li>
+            <li>Every answer lists its sources so you can check them. If the documents don’t cover your question, the assistant says so.</li>
+          </ol>
+        </Card>
+        <Callout tone="slate" icon={Info}>For official transactions (tax, bills, certificates) use the official portals. In an emergency call <b>112</b>.</Callout>
+      </aside>
+    </div>
+  );
+}
+
 export default function InfoCenter() {
   const [sp, setSp] = useSearchParams();
   const tab = (sp.get("tab") as Tab) || "updates";
@@ -226,6 +248,7 @@ export default function InfoCenter() {
       </section>
       <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
         {tab === "updates" && <Updates />}
+        {tab === "ask" && <AskTab />}
         {tab === "helplines" && <Helplines />}
         {tab === "services" && <Services />}
         {tab === "city" && <City />}

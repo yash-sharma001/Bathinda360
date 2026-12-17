@@ -20,7 +20,7 @@ const en = {
     reports: "Reports (PDF)",
     home: "Home", transparency: "Transparency", services: "Official services", citizenHome: "My dashboard", newComplaint: "Report an issue",
     myComplaints: "My complaints", commandCentre: "Command Centre", complaints: "Complaints", map: "City Map", sanitation: "Sanitation",
-    infrastructure: "Infrastructure", projects: "Projects", assistant: "AI Assistant", integrations: "Integration Hub", admin: "Administration",
+    infrastructure: "Infrastructure", projects: "Projects", assistant: "AI Assistant", knowledge: "Knowledge base", integrations: "Integration Hub", admin: "Administration",
     audit: "Audit log", operations: "Operations", intelligence: "Intelligence", platform: "Platform",
     myWard: "My ward", wardPerformance: "Ward performance", wardComplaints: "Ward complaints",
     mayorOffice: "Mayor’s Office", deptDesk: "Department desk", myDay: "My day", assurance: "Assurance desk", console: "System console",

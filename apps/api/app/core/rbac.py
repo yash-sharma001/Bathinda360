@@ -42,6 +42,7 @@ class P:
     PROJECTS_PROPOSE = "projects:propose"
     PROJECTS_APPROVE = "projects:approve"
     WHATSAPP_MANAGE = "whatsapp:manage"
+    KNOWLEDGE_MANAGE = "knowledge:manage"
     INTEGRATIONS_READ = "integrations:read"
     INTEGRATIONS_MANAGE = "integrations:manage"
     USERS_READ = "users:read"
@@ -83,6 +84,7 @@ PERMISSION_DESCRIPTIONS: dict[str, str] = {
     P.PROJECTS_PROPOSE: "Propose projects for own ward, and report their progress and spending once approved",
     P.PROJECTS_APPROVE: "Approve, return or reject project proposals and sanction funds",
     P.WHATSAPP_MANAGE: "Use the WhatsApp simulator (demo mode) and send ward reports to councillors",
+    P.KNOWLEDGE_MANAGE: "Upload, approve and archive knowledge-base documents used by the AI assistants; view the AI log",
     P.INTEGRATIONS_READ: "View integration hub",
     P.INTEGRATIONS_MANAGE: "Configure integrations and run sync jobs",
     P.USERS_READ: "View staff directory",
@@ -136,6 +138,7 @@ ROLE_DEFINITIONS: dict[str, dict] = {
             P.AUDIT_READ,
             P.ANNOUNCEMENTS_PUBLISH,
             P.WHATSAPP_MANAGE,
+            P.KNOWLEDGE_MANAGE,
             P.DEPARTMENTS_MANAGE,
             P.COMPLAINT_CONFIRM,
         ],

@@ -12,6 +12,7 @@ from app.api.v1 import (
     integrations,
     operations,
     public,
+    knowledge,
     whatsapp,
 )
 
@@ -30,3 +31,4 @@ api_router.include_router(public.router)
 api_router.include_router(announcements.public)
 api_router.include_router(announcements.router)
 api_router.include_router(whatsapp.router)
+api_router.include_router(knowledge.router)

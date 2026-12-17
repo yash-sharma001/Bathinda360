@@ -46,3 +46,4 @@ from app.models.platform import (  # noqa: F401
     WhatsAppMessage,
     WhatsAppSession,
 )
+from app.models.knowledge import AIInteraction, KnowledgeChunk, KnowledgeDocument  # noqa: F401,E402

@@ -39,6 +39,23 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+def get_optional_user(
+    request: Request,
+    db: DB,
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> User | None:
+    """The signed-in user if a valid token was sent, otherwise None (for endpoints open to the public)."""
+    if not creds:
+        return None
+    try:
+        return get_current_user(request, db, creds)
+    except Unauthorized:
+        return None
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]
+
+
 def require(*perms: str, any_of: bool = False) -> Callable[..., User]:
     """Dependency enforcing that the user holds all (or any) of the given permissions."""
 

@@ -10,7 +10,7 @@ const hi = {
     priority: "प्राथमिकता", notifications: "सूचनाएँ", markAllRead: "सभी को पढ़ा हुआ चिह्नित करें", yes: "हाँ", no: "नहीं",
   },
   mobile: { updates: "अपडेट", alerts: "सूचनाएँ", helplines: "हेल्पलाइन", me: "मैं", report: "शिकायत", getApp: "ऐप पाएँ", install: "ऐप इंस्टॉल करें" },
-  nav: { infoCenter: "सूचना केंद्र", notifications: "सूचनाएँ", cityUpdates: "शहर की अपडेट", communication: "संचार", reports: "रिपोर्ट (PDF)", home: "मुख्य पृष्ठ", transparency: "पारदर्शिता", services: "आधिकारिक सेवाएँ", citizenHome: "मेरा डैशबोर्ड", newComplaint: "समस्या बताएँ", myComplaints: "मेरी शिकायतें", myWard: "मेरा वार्ड", wardPerformance: "वार्ड प्रदर्शन", wardComplaints: "वार्ड की शिकायतें", mayorOffice: "महापौर कार्यालय", myDay: "मेरा दिन" },
+  nav: { infoCenter: "सूचना केंद्र", notifications: "सूचनाएँ", cityUpdates: "शहर की अपडेट", communication: "संचार", reports: "रिपोर्ट (PDF)", home: "मुख्य पृष्ठ", transparency: "पारदर्शिता", services: "आधिकारिक सेवाएँ", citizenHome: "मेरा डैशबोर्ड", newComplaint: "समस्या बताएँ", myComplaints: "मेरी शिकायतें", myWard: "मेरा वार्ड", wardPerformance: "वार्ड प्रदर्शन", wardComplaints: "वार्ड की शिकायतें", mayorOffice: "महापौर कार्यालय", myDay: "मेरा दिन", knowledge: "ज्ञान आधार" },
   status: { SUBMITTED: "दर्ज", ASSIGNED: "सौंपी गई", IN_PROGRESS: "कार्य जारी", PENDING_APPROVAL: "पुष्टि लंबित", RESOLVED: "हल हुई", CLOSED: "बंद", REJECTED: "बंद – कार्रवाई नहीं", REOPENED: "पुनः खोली गई", OPEN: "खुली" },
   priority: { LOW: "कम", MEDIUM: "मध्यम", HIGH: "उच्च", CRITICAL: "गंभीर" },
   landing: {

@@ -32,7 +32,8 @@
 | SMS | `SMS_ADAPTER` | **Blocked** (disabled) | Needs an approved gateway and DLT-registered templates |
 | WhatsApp | `WHATSAPP_MODE` | **Built, demo only.** Conversation bot, job cards, confirmations, ward reports and alerts work end to end in the in-app simulator. The Meta Cloud API client, webhook (signature-checked) and template fallback are implemented but **not tested with live credentials**. | A WhatsApp Business account verified by Meta (ideally in the Corporation's name), a dedicated phone number, an access token, the app secret, approved message templates (updates, job cards, confirmation requests, monthly ward report), a public HTTPS webhook URL, and a review of WhatsApp's business-messaging and data policies. |
 | Citizen OTP by SMS | `DEMO_MODE`, `SMS_ADAPTER` | **Demo only** | The code is shown on screen in demo mode; returns 503 otherwise |
-| LLM-assisted triage and assistant | `LLM_PROVIDER` | **Optional** (off by default) | The rule-based classifier always works offline; an LLM only refines it |
+| Claude (AI agent, help answers, triage) | `LLM_PROVIDER=anthropic`, `LLM_API_KEY` | **Built, off by default; not yet tested with a live key** | The tool loop, citation checks and fallbacks are tested with a scripted client. Needs an Anthropic API key and a decision on what text may be sent (questions and complaint text are redacted). Without it, everything falls back to rules and extractive answers. |
+| Embeddings (semantic search) | `EMBEDDING_PROVIDER` | **Optional** (off by default) | Full-text search works without it. Voyage or an OpenAI-compatible endpoint; re-index after enabling. |
 | Vision (photo analysis) | `VISION_PROVIDER` | **Optional** (off by default) | Basic image-quality checks run locally |
 | Base map | — | **Working** | OpenStreetMap tiles (public, attribution shown) |
 | Official ward boundaries | — | **Blocked** | Demo grid until GIS data is supplied |

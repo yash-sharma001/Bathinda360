@@ -78,7 +78,8 @@ docker run -p 8080:80 -e API_UPSTREAM=http://my-api:8000 bathinda360-web
 
 | Feature | Setting | Requirement |
 |---|---|---|
-| LLM-assisted triage and assistant | `LLM_PROVIDER=anthropic` (or `openai_compatible`), `LLM_MODEL`, `LLM_API_KEY` | An API key and a decision about what text may be sent to the provider. The rule-based classifier stays as the fallback. |
+| AI agent, help answers and triage (Claude) | `LLM_PROVIDER=anthropic`, `LLM_API_KEY` (optional `LLM_MODEL`, default `claude-opus-5-5`; `LLM_EFFORT`) | An Anthropic API key and a decision about what text may be sent to the provider. On Render, add these under the web service's **Environment** and save; the site restarts. Then check that **Knowledge base → Answer generation** shows "Claude connected". Rules and extractive answers stay as the fallback. |
+| Semantic search | `EMBEDDING_PROVIDER=voyage`, `EMBEDDING_API_KEY` (optional `EMBEDDING_MODEL`, default `voyage-3.5`) | A Voyage AI key, or an OpenAI-compatible embeddings endpoint. Then re-index uploaded documents (`POST /knowledge/documents/{id}/reindex`); built-in sources re-index on their next change. |
 | Photo analysis | `VISION_PROVIDER` | As above |
 | SMS / email alerts | `SMS_ADAPTER`, `EMAIL_ADAPTER` | An approved provider, DLT-registered SMS templates, and an adapter implementation. Until then, notifications are recorded as *not sent*. |
 | WhatsApp | `WHATSAPP_MODE=cloud` plus `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_UPDATE_TEMPLATE`, `PUBLIC_BASE_URL` | A Meta-verified WhatsApp Business account and number, approved templates, and the webhook `https://<host>/api/v1/whatsapp/webhook` registered in the Meta app. Test with a few staff numbers before announcing it to residents. Until then it runs in demo mode (in-app simulator only). |

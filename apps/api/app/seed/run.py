@@ -40,6 +40,7 @@ def main() -> int:
             return 0
         if db.scalar(select(User.id).limit(1)):
             print("Users already exist; skipping demo dataset (use --reset to rebuild).")
+            _sync_knowledge(db)
             return 0
         if not settings.demo_mode:
             print("DEMO_MODE is false; not loading the fictional demo dataset.")
@@ -47,7 +48,17 @@ def main() -> int:
         counts = demo.run(db)
         db.commit()
         print(f"Demo dataset loaded: {counts}. All records are fictional and flagged is_demo=true.")
+        _sync_knowledge(db)
     return 0
+
+
+def _sync_knowledge(db) -> None:
+    """Keep the built-in knowledge-base sources (RAG) in step with the database."""
+    from app.rag.index import sync_system_sources
+
+    res = sync_system_sources(db)
+    db.commit()
+    print(f"Knowledge base synced: {res}")
 
 
 if __name__ == "__main__":
